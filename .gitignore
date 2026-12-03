@@ -1,0 +1,25 @@
+# Ignore large raw data files
+data/raw/*
+!data/raw/.gitkeep
+
+# Ignore RStudio session files
+.Rhistory
+.RData
+.Rproj.user/
+
+data/*.csv
+data/*.tif
+data/input/
+data/output/
+
+data/*.csv
+data/*.tif
+data/input/
+data/output/
+
+data/*.csv
+data/*.tif
+data/input/
+data/output/
+data/processed/*.gpkg
+data/processed/*.tif
