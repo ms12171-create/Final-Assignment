@@ -23,3 +23,11 @@ data/input/
 data/output/
 data/processed/*.gpkg
 data/processed/*.tif
+
+*.tif
+*.gpkg
+*.shp
+*.shx
+*.dbf
+*.prj
+*.cpg
