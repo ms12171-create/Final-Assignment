@@ -1,0 +1,203 @@
+nta_code,Gentrification,Total_Gentrification_Score
+BK0101,Not Gentrifiable,0
+BK0102,Not Gentrifiable,0
+BK0103,Not Gentrifiable,0
+BK0104,Not Gentrifiable,0
+BK0201,Gentrifiable,0
+BK0202,Gentrifiable,12
+BK0203,Gentrifiable,0
+BK0204,Gentrifiable,6
+BK0301,Not Gentrifiable,0
+BK0302,Gentrifiable,6
+BK0401,Not Gentrifiable,0
+BK0402,Not Gentrifiable,0
+BK0501,Not Gentrifiable,0
+BK0502,Not Gentrifiable,0
+BK0503,Not Gentrifiable,0
+BK0505,Not Gentrifiable,0
+BK0601,Gentrifiable,0
+BK0602,Gentrifiable,0
+BK0701,Gentrifiable,0
+BK0702,Not Gentrifiable,0
+BK0703,Not Gentrifiable,0
+BK0801,Gentrifiable,12
+BK0802,Not Gentrifiable,0
+BK0901,Not Gentrifiable,0
+BK0902,Not Gentrifiable,0
+BK1001,Gentrifiable,0
+BK1002,Gentrifiable,2
+BK1061,Gentrifiable,2
+BK1101,Not Gentrifiable,0
+BK1102,Not Gentrifiable,0
+BK1103,Not Gentrifiable,0
+BK1201,Not Gentrifiable,0
+BK1202,Not Gentrifiable,0
+BK1203,Not Gentrifiable,0
+BK1204,Not Gentrifiable,0
+BK1301,Not Gentrifiable,0
+BK1302,Not Gentrifiable,0
+BK1303,Not Gentrifiable,0
+BK1401,Gentrifiable,12
+BK1402,Not Gentrifiable,0
+BK1403,Gentrifiable,0
+BK1501,Not Gentrifiable,0
+BK1502,Not Gentrifiable,0
+BK1503,Not Gentrifiable,0
+BK1601,Not Gentrifiable,0
+BK1602,Not Gentrifiable,0
+BK1701,Not Gentrifiable,0
+BK1702,Gentrifiable,12
+BK1703,Not Gentrifiable,0
+BK1704,Not Gentrifiable,0
+BK1801,Gentrifiable,0
+BK1802,Gentrifiable,0
+BK1803,Gentrifiable,0
+BX0101,Not Gentrifiable,0
+BX0102,Not Gentrifiable,0
+BX0201,Not Gentrifiable,0
+BX0202,Not Gentrifiable,0
+BX0301,Not Gentrifiable,0
+BX0302,Not Gentrifiable,0
+BX0303,Not Gentrifiable,0
+BX0401,Not Gentrifiable,0
+BX0402,Not Gentrifiable,0
+BX0403,Not Gentrifiable,0
+BX0501,Not Gentrifiable,0
+BX0502,Not Gentrifiable,0
+BX0503,Not Gentrifiable,0
+BX0601,Not Gentrifiable,0
+BX0602,Not Gentrifiable,0
+BX0603,Not Gentrifiable,0
+BX0701,Not Gentrifiable,0
+BX0702,Not Gentrifiable,0
+BX0703,Not Gentrifiable,0
+BX0801,Not Gentrifiable,0
+BX0802,Not Gentrifiable,0
+BX0803,Gentrifiable,0
+BX0901,Not Gentrifiable,0
+BX0902,Not Gentrifiable,0
+BX0903,Not Gentrifiable,0
+BX0904,Not Gentrifiable,0
+BX1001,Not Gentrifiable,0
+BX1002,Gentrifiable,0
+BX1003,Not Gentrifiable,0
+BX1101,Not Gentrifiable,0
+BX1102,Gentrifiable,0
+BX1103,Gentrifiable,0
+BX1104,Not Gentrifiable,0
+BX1161,NA,0
+BX1201,Not Gentrifiable,0
+BX1202,Not Gentrifiable,0
+BX1203,Not Gentrifiable,0
+MN0101,Gentrifiable,0
+MN0102,Gentrifiable,0
+MN0201,Gentrifiable,12
+MN0202,Gentrifiable,0
+MN0203,Gentrifiable,0
+MN0301,Not Gentrifiable,0
+MN0302,Gentrifiable,0
+MN0303,Gentrifiable,0
+MN0401,Gentrifiable,0
+MN0402,Gentrifiable,0
+MN0501,Gentrifiable,0
+MN0502,Gentrifiable,0
+MN0601,Gentrifiable,0
+MN0602,Gentrifiable,0
+MN0603,Gentrifiable,0
+MN0604,Gentrifiable,0
+MN0701,Gentrifiable,0
+MN0702,Gentrifiable,0
+MN0703,Gentrifiable,0
+MN0801,Gentrifiable,0
+MN0802,Gentrifiable,0
+MN0803,Gentrifiable,0
+MN0901,Gentrifiable,0
+MN0902,Not Gentrifiable,0
+MN0903,Not Gentrifiable,0
+MN1001,Gentrifiable,3
+MN1002,Not Gentrifiable,0
+MN1101,Gentrifiable,6
+MN1102,Not Gentrifiable,0
+MN1191,NA,0
+MN1201,Not Gentrifiable,0
+MN1202,Not Gentrifiable,0
+MN1203,Not Gentrifiable,0
+QN0101,Gentrifiable,6
+QN0102,Not Gentrifiable,0
+QN0103,Not Gentrifiable,0
+QN0104,Gentrifiable,0
+QN0105,Not Gentrifiable,0
+QN0151,NA,0
+QN0202,Gentrifiable,0
+QN0203,Not Gentrifiable,0
+QN0301,Gentrifiable,0
+QN0302,Not Gentrifiable,0
+QN0303,Not Gentrifiable,0
+QN0401,Not Gentrifiable,0
+QN0402,Not Gentrifiable,0
+QN0501,Gentrifiable,0
+QN0502,Not Gentrifiable,0
+QN0503,Gentrifiable,1
+QN0504,Gentrifiable,0
+QN0601,Gentrifiable,0
+QN0602,Gentrifiable,0
+QN0701,Gentrifiable,0
+QN0702,Gentrifiable,0
+QN0703,Gentrifiable,6
+QN0704,Gentrifiable,0
+QN0705,Gentrifiable,0
+QN0706,Gentrifiable,0
+QN0707,Not Gentrifiable,0
+QN0801,Gentrifiable,0
+QN0802,Not Gentrifiable,0
+QN0803,Gentrifiable,0
+QN0804,Gentrifiable,0
+QN0805,Not Gentrifiable,0
+QN0901,Not Gentrifiable,0
+QN0902,Gentrifiable,0
+QN0903,Not Gentrifiable,0
+QN0904,Not Gentrifiable,0
+QN0905,Not Gentrifiable,0
+QN1001,Gentrifiable,2
+QN1002,Gentrifiable,1
+QN1003,Gentrifiable,0
+QN1101,Gentrifiable,0
+QN1102,Gentrifiable,0
+QN1103,Gentrifiable,0
+QN1104,Gentrifiable,0
+QN1201,Not Gentrifiable,0
+QN1202,Not Gentrifiable,0
+QN1203,Gentrifiable,3
+QN1204,NA,0
+QN1205,Not Gentrifiable,0
+QN1206,Gentrifiable,0
+QN1301,Gentrifiable,0
+QN1302,Gentrifiable,0
+QN1303,Gentrifiable,0
+QN1304,Gentrifiable,0
+QN1305,Not Gentrifiable,0
+QN1306,Gentrifiable,0
+QN1307,Gentrifiable,0
+QN1371,Gentrifiable,0
+QN1401,Not Gentrifiable,0
+QN1402,Gentrifiable,0
+QN1403,Gentrifiable,2
+QN8291,Gentrifiable,0
+SI0101,Gentrifiable,0
+SI0102,Not Gentrifiable,0
+SI0103,Gentrifiable,0
+SI0104,Gentrifiable,0
+SI0105,Gentrifiable,0
+SI0106,Gentrifiable,0
+SI0107,Not Gentrifiable,0
+SI0201,Gentrifiable,0
+SI0202,Gentrifiable,0
+SI0203,Gentrifiable,0
+SI0204,Gentrifiable,0
+SI0301,Gentrifiable,0
+SI0302,Gentrifiable,0
+SI0303,Gentrifiable,1
+SI0304,Gentrifiable,2
+SI0305,Gentrifiable,0
+SI9561,Not Gentrifiable,0
+NA,Gentrifiable,0
