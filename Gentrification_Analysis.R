@@ -8,7 +8,6 @@ variables_2009_acs5 <- load_variables(year = 2009,
                dataset = "acs5")
 
 #B02001 - Get ACS Race by NTA data for 2000
-
 acs_09 <- get_acs(
   geography = "tract",
   year = 2009,
@@ -60,24 +59,30 @@ acs_09 <- get_acs(
   geometry = TRUE,
   )
   
+#Load GEOID to NTA data
 geoid_nta_09 <- read_csv("GEOID_NTA.csv") %>% 
   clean_names()
 
+#Clean GEOID data (Select necessary columns, make GEOID a character)
 geoid_nta_clean_09 <- geoid_nta_09 %>%
   select(geoid, nta_code, nta_name) %>%
   mutate(geoid = as.character(geoid))
 
+#Join ACS Data with GEOID data
 acs_nta_09 <- acs_09 %>%
   left_join(geoid_nta_clean_09, by = c("GEOID" = "geoid"))
-    
+
+#Select necessary columns from joined dataset    
 acs_nta_2009 <- acs_nta_09 %>%
   select(variable, estimate, moe, nta_code, nta_name) 
 
+#Pivot wider (for summing values later)
 acs_nta_2009_clean <- acs_nta_2009 %>%
   pivot_wider(
    names_from = variable,
    values_from = estimate)
 
+#Pull necessary median values from ACS data
 medians_09 <- get_acs(
   geography = "tract",
   variables = c(
@@ -91,10 +96,12 @@ medians_09 <- get_acs(
   survey = "acs5"
 )
 
+#Join GEOID to NTA dataset with Median dataset
 medians_nta_09 <- medians_09 %>%
   left_join(geoid_nta_clean_09, by = c("GEOID" = "geoid")) %>%
   select(nta_code, GEOID, variable, estimate)
 
+#Pivot wider 
 medians_nta_wide_09 <- medians_nta_09 %>%
   pivot_wider(
     id_cols = c(GEOID, nta_code),
@@ -102,10 +109,11 @@ medians_nta_wide_09 <- medians_nta_09 %>%
     values_from = estimate
   )
 
+#Join with existing 2009 dataset
 acs_nta_medians_09 <- acs_nta_2009_clean %>%
   left_join(medians_nta_wide_09, by = "nta_code")
   
-
+#Create an adjusted average median gross rent
 median_rent_nta_estimated_09 <- acs_nta_medians_09 %>%
   filter(
     !is.na(median_gross_rent),
@@ -121,6 +129,7 @@ median_rent_nta_estimated_09 <- acs_nta_medians_09 %>%
     .groups = "drop"
   )
 
+#Create an adjusted average median home value
 median_value_nta_estimated_09 <- acs_nta_medians_09 %>%
   filter(
     !is.na(median_home_value),
@@ -136,6 +145,7 @@ median_value_nta_estimated_09 <- acs_nta_medians_09 %>%
     .groups = "drop"
   )
 
+#Create an adjusted average median household income
 median_household_income_nta_estimated_09 <- acs_nta_medians_09 %>%
   filter(
     !is.na(median_household_income),
@@ -152,17 +162,21 @@ median_household_income_nta_estimated_09 <- acs_nta_medians_09 %>%
     .groups = "drop"
   )
 
+#Drop geometry column for join
 median_rent_nta_estimated_09 <- median_rent_nta_estimated_09 %>%
   sf::st_drop_geometry()
 
+#Join median rent and median household value 
 median_nta_estimated_09 <- median_rent_nta_estimated_09 %>%
   left_join(median_value_nta_estimated_09, by = "nta_code") %>%
   select(nta_code, median_rent_approx, median_home_value_approx)
 
+#Join previous join with median household income
 median_nta_estimated_09_complete <- median_nta_estimated_09 %>%
   left_join(median_household_income_nta_estimated_09, by = "nta_code") %>%
   select(nta_code, median_rent_approx, median_home_value_approx, median_household_income_approx)
 
+#Sum values per nta code
 acs_nta_2009_cleaner <- acs_nta_2009_clean %>%
   group_by(nta_code) %>%
   summarize(total_population = sum(total_population, na.rm = TRUE),
@@ -210,31 +224,34 @@ acs_nta_2009_cleaner <- acs_nta_2009_clean %>%
   ) %>%
   filter(total_population >= 500)
 
+#Drop geomtery for cleanliness
 acs_nta_2009_cleaner <- acs_nta_2009_cleaner %>%
   sf::st_drop_geometry()
 
+#Sum values into more general categories for analysis, select necessary columns
 acs_nta_2009_NYC_sums <- acs_nta_2009_cleaner %>%
   mutate(nonwhite = (total_black + total_asian + total_americanindian + total_nativehawaiian + some_other + two_plus + two_plus_excluding_other + two_plus_including_other)) %>%
   mutate(college_educated = (total_female_bachelors + total_male_bachelors + male_doctorate + female_doctorate + female_professional + male_professional + female_masters + male_masters)) %>%
   mutate(low_income_households = (income_under_10k + income_10k_15k + income_15k_20k + income_20k_25k + income_25k_30k + income_30k_35k + income_35k_40k + income_40k_45k + income_45k_50k)) %>%
   select(nta_code, total_population, total_race, nonwhite, total_education, college_educated, total_households, low_income_households, total_occupants, total_renters, total_housing_units, vacant_units)
 
+#Create percentages for relevant variables
 acs_nta_pct_09 <- acs_nta_2009_NYC_sums %>%
   mutate(
-    # Education
+    #Education
     college_educated_pct =
       ((college_educated) /
          total_education) * 100,
     
-    # Income
+    #Income
     low_income_pct =
       ((low_income_households) / total_households) * 100,
     
-    # Housing tenure
+    #Housing tenure
     renters_pct =
       (total_renters / total_occupants) * 100,
     
-    # Race
+    #Race
     nonwhite_pct = (nonwhite / total_race) * 100,
     
     #Vacancy
@@ -249,9 +266,11 @@ acs_nta_pct_09 <- acs_nta_2009_NYC_sums %>%
     nonwhite_pct,
     vacant_pct)
 
+#Join medians dataset with the cleaned acs dataset
 acs_nta_medians_final_09 <- acs_nta_pct_09 %>%
   left_join(median_nta_estimated_09_complete, by = "nta_code")
-    
+
+#Find medians of each variable in the acs dataset
 acs_nta_medians_09_FINAL <- acs_nta_medians_final_09 %>%
   mutate(
     median_nonwhite = median(nonwhite_pct, na.rm = TRUE),
@@ -268,7 +287,8 @@ acs_nta_medians_09_FINAL <- acs_nta_medians_final_09 %>%
          low_income_pct,
          renters_pct,
          nonwhite_pct, vacant_pct, median_rent_approx, median_home_value_approx, median_household_income_approx, median_nonwhite, median_college_educated, median_low_income_households, median_renters, median_rent, median_home_value, median_household_income, median_vacant)
-    
+
+#Write a csv for 2009 indicators
 write_csv(acs_nta_pct_09, file = "ACS_Indicators_2009.csv")
 
 
@@ -276,7 +296,6 @@ variables_2024_acs5 <- load_variables(year = 2024,
                                       dataset = "acs5") 
   
 #Get ACS Race data for 2024
-
 acs_24 <- get_acs(
   geography = "tract",
   year = 2024,
@@ -323,24 +342,30 @@ acs_24 <- get_acs(
   geometry = TRUE,
 )
 
+#Load GEOID to NTA dataset
 geoid_nta_24 <- read_csv("GEOID_NTA.csv") %>% 
   clean_names()
 
+#Clean GEOID data (Select necessary columns, make GEOID a character)
 geoid_nta_clean_24 <- geoid_nta_24 %>%
   select(geoid, nta_code, nta_name) %>%
   mutate(geoid = as.character(geoid))
 
+#Join ACS Data with GEOID data
 acs_nta_24 <- acs_24 %>%
   left_join(geoid_nta_clean_24, by = c("GEOID" = "geoid"))
 
+#Select necessary columns in acs dataset
 acs_nta_2024 <- acs_nta_24 %>%
   select(variable, estimate, moe, nta_code, nta_name) 
 
+#Pivot wider (for summing later)
 acs_nta_2024_clean <- acs_nta_2024 %>%
   pivot_wider(
     names_from = variable,
     values_from = estimate)
 
+#Pull medians from ACS for 2024
 medians_24 <- get_acs(
   geography = "tract",
   variables = c(
@@ -354,10 +379,12 @@ medians_24 <- get_acs(
   survey = "acs5"
 )
 
+#Join medians data with GEOID to NTA data
 medians_nta_24 <- medians_24 %>%
   left_join(geoid_nta_clean_24, by = c("GEOID" = "geoid")) %>%
   select(nta_code, GEOID, variable, estimate)
 
+#Pivot wider
 medians_nta_wide_24 <- medians_nta_24 %>%
   pivot_wider(
     id_cols = c(GEOID, nta_code),
@@ -365,6 +392,7 @@ medians_nta_wide_24 <- medians_nta_24 %>%
     values_from = estimate
   )
 
+#Make columns numeric
 acs_nta_medians_24 <- acs_nta_2024_clean %>%
   left_join(medians_nta_wide_24, by = "nta_code") %>%
   mutate(
@@ -374,7 +402,7 @@ acs_nta_medians_24 <- acs_nta_2024_clean %>%
     total_owners = as.numeric(total_owners)
   )
 
-
+#Create an adjusted average median gross rent 
 median_rent_nta_estimated_24 <- acs_nta_medians_24 %>%
   filter(
     !is.na(median_gross_rent),
@@ -390,6 +418,8 @@ median_rent_nta_estimated_24 <- acs_nta_medians_24 %>%
     .groups = "drop"
   )
 
+
+#Create an adjusted average median home value 
 median_value_nta_estimated_24 <- acs_nta_medians_24 %>%
   filter(
     !is.na(median_home_value),
@@ -405,6 +435,8 @@ median_value_nta_estimated_24 <- acs_nta_medians_24 %>%
     .groups = "drop"
   )
 
+
+#Create an adjusted average median household income
 median_household_income_nta_estimated_24 <- acs_nta_medians_24 %>%
   filter(
     !is.na(median_household_income),
@@ -421,17 +453,22 @@ median_household_income_nta_estimated_24 <- acs_nta_medians_24 %>%
     .groups = "drop"
   )
 
+
+#Drop geometry for join
 median_rent_nta_estimated_24 <- median_rent_nta_estimated_24 %>%
   sf::st_drop_geometry()
 
+#Join median rent and median household value 
 median_nta_estimated_24 <- median_rent_nta_estimated_24 %>%
   left_join(median_value_nta_estimated_24, by = "nta_code")%>%
   select(nta_code, median_rent_approx, median_home_value_approx)
 
+#Join previous dataset with household income
 median_nta_estimated_24_complete <- median_nta_estimated_24 %>%
   left_join(median_household_income_nta_estimated_24, by = "nta_code") %>%
   select(nta_code, median_rent_approx, median_home_value_approx, median_household_income_approx)
 
+#Sum variables per nta code
 acs_nta_2024_cleaner <- acs_nta_2024_clean %>%
   group_by(nta_code) %>%
   summarize(total_population = sum(total_population, na.rm = TRUE),
@@ -475,15 +512,18 @@ acs_nta_2024_cleaner <- acs_nta_2024_clean %>%
   ) %>%
   filter(total_population >= 500)
 
+#Drop geometry for cleanliness
 acs_nta_2024_cleaner <- acs_nta_2024_cleaner %>%
   sf::st_drop_geometry()
 
+#Sum values into more general categories for analysis, select necessary columns
 acs_nta_2024_NYC_sums <- acs_nta_2024_cleaner %>%
   mutate(nonwhite = (total_black + total_asian + total_americanindian + total_nativehawaiian + some_other + two_plus + two_plus_excluding_other + two_plus_including_other)) %>%
   mutate(college_educated = (total_female_bachelors + total_male_bachelors + male_doctorate + female_doctorate + female_professional + male_professional + female_masters + male_masters)) %>%
   mutate(low_income_households = (income_under_10k + income_10k_15k + income_15k_20k + income_20k_25k + income_25k_30k + income_30k_35k + income_35k_40k + income_40k_45k + income_45k_50k + income_50k_60k + income_60k_75k)) %>%
   select(nta_code, total_population, total_race, nonwhite, total_education, college_educated, total_households, low_income_households, total_occupants, total_renters, total_housing_units, vacant_units)
 
+#Create percentages for relevant variables
 acs_nta_pct_24 <- acs_nta_2024_NYC_sums %>%
   mutate(
     # Education
@@ -512,17 +552,11 @@ acs_nta_pct_24 <- acs_nta_2024_NYC_sums %>%
     renters_pct,
     nonwhite_pct, vacant_pct)
 
+#Join medians dataset with the cleaned acs dataset
 acs_nta_medians_final_24 <- acs_nta_pct_24 %>%
   left_join(median_nta_estimated_24_complete , by = "nta_code")
 
-NYC_Rent_2009 <- get_acs(
-  geography = "place",
-  variables = "B25064_001",
-  state = "NY",
-  year = 2009,
-  survey = "acs5"
-)
-
+#Find medians of each variable in the acs dataset
 acs_nta_medians_24_FINAL <- acs_nta_medians_final_24 %>%
   mutate(
     median_nonwhite = median(nonwhite_pct, na.rm = TRUE),
@@ -540,20 +574,20 @@ acs_nta_medians_24_FINAL <- acs_nta_medians_final_24 %>%
          renters_pct,
          nonwhite_pct, vacant_pct, median_rent_approx, median_home_value_approx, median_household_income_approx, median_nonwhite, median_college_educated, median_low_income_households, median_renters, median_rent, median_home_value, median_household_income, median_vacant)
 
+#Write CSV of 2024 indicators
 write_csv(acs_nta_pct_24, file = "ACS_Indicators_2024.csv")
 
 
-
+#Join ACS 2009 with ACS 2024 data
 acs_nta_medians_09_24_FINAL <- acs_nta_medians_09_FINAL %>%
   left_join(acs_nta_medians_24_FINAL, by = "nta_code") 
 
 
-# 1. Identify NTAs vulnerable to gentrification in 2009
-
+#1. Identify NTAs vulnerable to gentrification in 2009
 Gentrification_Analysis_Vulnerability <- acs_nta_medians_09_24_FINAL %>%
   mutate(
     
-    # Housing affordability
+    #Housing affordability
     Affordable_2009 = case_when(
       
       (!is.na(median_rent_approx.x) &
@@ -568,8 +602,7 @@ Gentrification_Analysis_Vulnerability <- acs_nta_medians_09_24_FINAL %>%
       TRUE ~ NA
     ),
     
-    # Four vulnerability indicators
-    
+    #Four vulnerability indicators
     High_Low_Income_2009 =
       if_else(
         !is.na(low_income_pct.x),
@@ -598,8 +631,7 @@ Gentrification_Analysis_Vulnerability <- acs_nta_medians_09_24_FINAL %>%
         NA
       ),
     
-    # Count indicators met
-    
+    #Count indicators met
     Vulnerability_Count_2009 = rowSums(
       across(c(
         High_Low_Income_2009,
@@ -611,7 +643,6 @@ Gentrification_Analysis_Vulnerability <- acs_nta_medians_09_24_FINAL %>%
     ),
     
     # Count available indicators
-    
     Available_Factors_2009 = rowSums(
       !is.na(pick(
         High_Low_Income_2009,
@@ -622,7 +653,6 @@ Gentrification_Analysis_Vulnerability <- acs_nta_medians_09_24_FINAL %>%
     ),
     
     # Final vulnerability classification
-    
     Vulnerable_2009 = case_when(
       
       is.na(Affordable_2009) |
@@ -636,14 +666,12 @@ Gentrification_Analysis_Vulnerability <- acs_nta_medians_09_24_FINAL %>%
   )
 
 
-# 2. Calculate housing-market changes
-
+#2. Calculate housing-market changes
 Gentrification_Analysis_Housing_Market_Changes <-
   Gentrification_Analysis_Vulnerability %>%
   mutate(
     
-    # Convert 2024 NTA values into 2009 dollars
-    
+    #Convert 2024 NTA values into 2009 dollars
     median_rent_approx.y =
       median_rent_approx.y * 214.537 / 315.605,
     
@@ -651,7 +679,6 @@ Gentrification_Analysis_Housing_Market_Changes <-
       median_home_value_approx.y * 214.537 / 315.605,
     
     # NTA real percentage changes
-    
     NTA_Rent_Change =
       ((median_rent_approx.y - median_rent_approx.x) /
          median_rent_approx.x) * 100,
@@ -663,7 +690,6 @@ Gentrification_Analysis_Housing_Market_Changes <-
 
 
 # 3. Calculate regional median housing-market changes
-
 Regional_Market_Changes <-
   Gentrification_Analysis_Housing_Market_Changes %>%
   summarize(
@@ -677,7 +703,6 @@ Regional_Market_Changes <-
 
 
 # 4. Identify housing-market pressure
-
 Gentrification_Analysis_Market_Pressure <-
   Gentrification_Analysis_Housing_Market_Changes %>%
   cross_join(Regional_Market_Changes) %>%
@@ -699,45 +724,40 @@ Gentrification_Analysis_Market_Pressure <-
   )
 
 
-# 5. Calculate demographic changes
-
+#5. Calculate demographic changes
 Gentrification_Analysis_Demographic_Changes <-
   Gentrification_Analysis_Market_Pressure %>%
   mutate(
     
-    # Change in college-educated population
-    # This is percentage-point change
-    
+    #Change in college-educated population
     College_Change =
       college_educated_pct.y - college_educated_pct.x
   )
 
 
-# 6. Calculate real household income changes
+#6. Calculate real household income changes
 
 Gentrification_Analysis_Income_Change <-
   Gentrification_Analysis_Demographic_Changes %>%
   mutate(
     
-    # Convert 2024 household income into 2009 dollars
-    
+    #Convert 2024 household income into 2009 dollars
     Real_Income_2024 =
       median_household_income_approx.y * 214.537 / 315.605,
     
-    # Real percentage change in household income
-    
+    #Real percentage change in household income
     Income_Change =
       ((Real_Income_2024 - median_household_income_approx.x) /
          median_household_income_approx.x) * 100
   )
 
 
-# 7. Calculate regional median demographic and income changes
+#7. Calculate regional median demographic and income changes
 
 Regional_Demographic_Changes <-
   Gentrification_Analysis_Income_Change %>%
   summarize(
-    
+  
     Regional_College_Change =
       median(College_Change, na.rm = TRUE),
     
@@ -746,7 +766,7 @@ Regional_Demographic_Changes <-
   )
 
 
-# 8. Identify demographic change
+#8. Identify demographic change
 
 Gentrification_Analysis_Demographic_Change_Identifier <-
   Gentrification_Analysis_Income_Change %>%
@@ -768,14 +788,13 @@ Gentrification_Analysis_Demographic_Change_Identifier <-
   )
 
 
-# 9. Calculate initial socioeconomic conditions and final classification
+#9. Calculate initial socioeconomic conditions and final classification
 
 Gentrification_Analysis_Total <-
   Gentrification_Analysis_Demographic_Change_Identifier %>%
   mutate(
     
     # Initial socioeconomic conditions in 2009
-    
     High_Income_2009 = if_else(
       !is.na(median_household_income_approx.x),
       median_household_income_approx.x >
@@ -790,37 +809,37 @@ Gentrification_Analysis_Total <-
       NA
     ),
     
-    # Final classification
+    #Final classification
     
     Gentrification_Status = case_when(
       
-      # Advanced Gentrification
+      #Advanced Gentrification
       (High_Income_2009 == TRUE |
          High_College_Educated_2009 == TRUE) &
         Housing_Pressure == TRUE &
         Demographic_Change == TRUE ~ "Advanced Gentrification",
       
-      # Insufficient data
+      #Insufficient data
       is.na(Housing_Pressure) |
         is.na(Demographic_Change) |
         is.na(Vulnerable_2009) ~ "Insufficient Data",
       
-      # Gentrifying
+      #Gentrifying
       Vulnerable_2009 == TRUE &
         Housing_Pressure == TRUE &
         Demographic_Change == TRUE ~ "Gentrifying",
       
-      # At Risk of Gentrification
+      #At Risk of Gentrification
       Vulnerable_2009 == TRUE &
         Housing_Pressure == TRUE &
         Demographic_Change == FALSE ~ "At Risk of Gentrification",
       
-      # Experiencing Market Appreciation
+      #Experiencing Market Appreciation
       Vulnerable_2009 == FALSE &
         Housing_Pressure == TRUE |
         Demographic_Change == TRUE ~ "Experiencing Market Appreciation or Demographic Change",
       
-      # Less Significant Gentrification
+      #Less Significant Gentrification
       TRUE ~ "Less Significant Change"
   
     )
